@@ -1,0 +1,2541 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>农林课程思政案例库生成器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7f4;
+      --panel: #ffffff;
+      --panel-2: #eef5ef;
+      --ink: #17231c;
+      --muted: #5f6f66;
+      --line: #d8e0da;
+      --brand: #28744a;
+      --brand-dark: #185635;
+      --field: #fafcf9;
+      --gold: #b7791f;
+      --blue: #21618c;
+      --red: #a23b3b;
+      --shadow: 0 18px 45px rgba(24, 55, 38, .12);
+      --radius: 8px;
+      font-family: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        linear-gradient(135deg, rgba(40, 116, 74, .12), transparent 34%),
+        linear-gradient(225deg, rgba(183, 121, 31, .11), transparent 28%),
+        var(--bg);
+      color: var(--ink);
+    }
+
+    button, input, textarea, select {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 10px 14px;
+      background: var(--brand);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform .16s ease, box-shadow .16s ease, background .16s ease;
+      min-height: 40px;
+      white-space: nowrap;
+    }
+
+    button:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(40, 116, 74, .22); }
+    button:disabled { cursor: not-allowed; opacity: .58; transform: none; box-shadow: none; }
+    button.secondary { background: #e7eee8; color: var(--brand-dark); }
+    button.ghost { background: transparent; color: var(--brand-dark); border: 1px solid var(--line); }
+    button.warn { background: var(--red); }
+
+    .app {
+      width: min(1480px, calc(100vw - 36px));
+      margin: 0 auto;
+      padding: 24px 0 40px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 18px;
+      align-items: end;
+      padding: 20px 0 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+      max-width: 880px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 390px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: rgba(255,255,255,.92);
+      border: 1px solid rgba(216,224,218,.9);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 18px;
+      padding: 18px;
+    }
+
+    .main {
+      display: grid;
+      gap: 18px;
+    }
+
+    .section {
+      padding: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    h2, h3 {
+      margin: 0;
+      letter-spacing: 0;
+    }
+
+    h2 { font-size: 18px; }
+    h3 { font-size: 15px; }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      margin-bottom: 13px;
+    }
+
+    label {
+      font-weight: 700;
+      color: #23372b;
+      font-size: 13px;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--field);
+      color: var(--ink);
+      border-radius: 7px;
+      padding: 10px 11px;
+      outline: none;
+      transition: border .16s ease, box-shadow .16s ease, background .16s ease;
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: rgba(40, 116, 74, .6);
+      box-shadow: 0 0 0 3px rgba(40, 116, 74, .12);
+      background: #fff;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: #fff;
+      box-shadow: none;
+      padding: 9px 8px;
+    }
+
+    .tab.active {
+      border-color: rgba(40, 116, 74, .55);
+      color: var(--brand-dark);
+      background: var(--panel-2);
+    }
+
+    .knowledge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .knowledge-box textarea { min-height: 150px; }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: var(--radius);
+      padding: 12px;
+      min-height: 82px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      color: var(--brand-dark);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) 160px auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .step {
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff, #f7faf7);
+      border-radius: var(--radius);
+      padding: 12px;
+      min-height: 98px;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--brand-dark);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .element-card {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--brand);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 13px;
+      min-height: 150px;
+    }
+
+    .element-card h3 { margin-bottom: 8px; color: var(--brand-dark); }
+    .element-card p { margin: 7px 0; color: #304238; line-height: 1.55; }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #edf5ef;
+      color: var(--brand-dark);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      max-height: 620px;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 1180px;
+      font-size: 13px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding: 10px;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #edf5ef;
+      color: #213a2a;
+      text-align: left;
+      z-index: 1;
+      white-space: nowrap;
+    }
+
+    td[contenteditable="true"] {
+      background: #fff;
+      outline: none;
+      min-width: 110px;
+    }
+
+    td[contenteditable="true"]:focus {
+      box-shadow: inset 0 0 0 2px rgba(40, 116, 74, .35);
+    }
+
+    .empty {
+      border: 1px dashed #b8c7bc;
+      background: rgba(255,255,255,.68);
+      border-radius: var(--radius);
+      padding: 22px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.65;
+    }
+
+    .graph-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .graph-canvas {
+      width: 100%;
+      min-height: 520px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background:
+        linear-gradient(rgba(40, 116, 74, .06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(40, 116, 74, .06) 1px, transparent 1px),
+        #fcfdfb;
+      background-size: 28px 28px;
+      overflow: hidden;
+    }
+
+    .graph-canvas svg {
+      width: 100%;
+      height: 520px;
+      display: block;
+    }
+
+    .graph-node text {
+      font-size: 12px;
+      font-weight: 700;
+      fill: #17231c;
+      pointer-events: none;
+    }
+
+    .graph-node {
+      cursor: pointer;
+    }
+
+    .graph-node circle {
+      transition: r .16s ease, filter .16s ease, opacity .16s ease;
+    }
+
+    .graph-node:hover circle,
+    .graph-node.active circle {
+      filter: drop-shadow(0 8px 12px rgba(23, 35, 28, .25));
+      opacity: 1;
+    }
+
+    .graph-link {
+      stroke: #9bb5a2;
+      stroke-width: 1.5;
+      opacity: .75;
+    }
+
+    .graph-panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 14px;
+      min-height: 520px;
+      overflow: auto;
+    }
+
+    .graph-detail {
+      display: none;
+      margin-top: 12px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+    }
+
+    .graph-detail.show {
+      display: grid;
+      gap: 10px;
+    }
+
+    .graph-detail-item {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px;
+      background: #fbfdfb;
+    }
+
+    .graph-detail-item strong {
+      display: block;
+      color: var(--brand-dark);
+      margin-bottom: 6px;
+      line-height: 1.35;
+    }
+
+    tr.row-highlight {
+      animation: rowFlash 2.4s ease;
+    }
+
+    @keyframes rowFlash {
+      0%, 65% { background: #fff5d8; }
+      100% { background: transparent; }
+    }
+
+    .legend {
+      display: grid;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+    }
+
+    .delete-row {
+      background: transparent;
+      color: var(--red);
+      border: 1px solid #eccaca;
+      padding: 6px 8px;
+      min-height: 30px;
+      font-size: 12px;
+    }
+
+    .status {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
+      background: #17231c;
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 16px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.22);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s ease, bottom .18s ease;
+      z-index: 20;
+    }
+
+    .status.show {
+      opacity: 1;
+      bottom: 28px;
+    }
+
+    .loader {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      color: var(--brand-dark);
+      font-weight: 700;
+    }
+
+    .loader.show { display: flex; }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 3px solid rgba(40,116,74,.18);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .danger-note {
+      border-left: 4px solid var(--gold);
+      background: #fff8ed;
+      padding: 10px 12px;
+      color: #5c4016;
+      border-radius: 6px;
+      line-height: 1.55;
+      font-size: 13px;
+      margin: 12px 0;
+    }
+
+    .source-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .source-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+      min-height: 150px;
+    }
+
+    .source-card a {
+      color: var(--brand-dark);
+      font-weight: 800;
+      text-decoration: none;
+      line-height: 1.45;
+    }
+
+    .source-card a:hover { text-decoration: underline; }
+
+    .source-meta {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .source-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.4fr auto;
+      gap: 10px;
+      align-items: end;
+      margin: 12px 0;
+    }
+
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .topbar { grid-template-columns: 1fr; }
+      .actions { justify-content: flex-start; }
+      .graph-shell { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 760px) {
+      .app { width: min(100% - 24px, 1480px); padding-top: 12px; }
+      h1 { font-size: 24px; }
+      .grid-2, .knowledge-grid, .pipeline, .stats, .toolbar, .source-form { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+      .section, .sidebar { padding: 14px; }
+      button { width: 100%; }
+      .actions { display: grid; grid-template-columns: 1fr; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>农林课程思政素材案例库生成器</h1>
+        <p class="subtitle">面向农林专业教学团队：输入名词解释、判断题、简答题、案例辨析题等知识点，生成农科思政元素、专业案例库与课堂融入建议，并导出为 Excel 表格。</p>
+      </div>
+      <div class="actions">
+        <span id="userStatus" class="small"></span>
+        <button id="saveBtn" class="secondary">保存草稿</button>
+        <button id="exportBtn">导出 Excel</button>
+        <button id="logoutBtn" class="ghost" style="display:none">退出登录</button>
+        <button id="clearBtn" class="ghost">清空</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="panel sidebar">
+        <div class="section-head">
+          <h2>课程与模型设置</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="courseName">课程名称</label>
+            <input id="courseName" placeholder="如：林木育种学">
+          </div>
+          <div class="field">
+            <label for="chapterName">章节/专题</label>
+            <input id="chapterName" placeholder="如：种质资源保护">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="teachingGoal">教学目标</label>
+          <textarea id="teachingGoal" placeholder="输入本节课的知识目标、能力目标、价值目标，可为空。"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="scenario">应用场景</label>
+          <select id="scenario">
+            <option value="本科课堂">本科课堂</option>
+            <option value="研究生研讨">研究生研讨</option>
+            <option value="实验实践课">实验实践课</option>
+            <option value="田间实习">田间实习</option>
+            <option value="线上混合教学">线上混合教学</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="provider">模型服务</label>
+          <select id="provider">
+            <option value="deepseek-pro">DeepSeek V4 Pro</option>
+            <option value="deepseek-flash">DeepSeek V4 Flash</option>
+            <option value="openai-compatible">自定义 OpenAI 兼容接口</option>
+            <option value="demo">无 API Key 演示模式</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="modelName">模型名称</label>
+            <input id="modelName" value="deepseek-v4-pro">
+          </div>
+          <div class="field">
+            <label for="temperature">创造性</label>
+            <select id="temperature">
+              <option value="0.3">严谨</option>
+              <option value="0.7" selected>均衡</option>
+              <option value="1">发散</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="endpoint">接口地址</label>
+          <input id="endpoint" value="https://api.deepseek.com/chat/completions">
+        </div>
+
+        <div class="field">
+          <label for="apiKey">API Key</label>
+          <input id="apiKey" type="password" placeholder="仅保存在当前浏览器，不会写入导出的表格">
+        </div>
+
+        <div class="danger-note">建议团队正式使用时部署一个后端代理保存 API Key。当前单页版适合本机或内网试用；如果浏览器直连模型服务被跨域策略拦截，页面会自动切换为演示生成。</div>
+
+        <div class="pipeline">
+          <div class="step">
+            <strong>1. 知识点</strong>
+            <span class="small">按题型录入或粘贴课程素材。</span>
+          </div>
+          <div class="step">
+            <strong>2. 思政元素</strong>
+            <span class="small">提炼生态文明、粮食安全、科技报国等农科思政点。</span>
+          </div>
+          <div class="step">
+            <strong>3. 案例库</strong>
+            <span class="small">生成案例、问题链、教学使用和评价建议。</span>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="panel section">
+          <div class="section-head">
+            <div>
+              <h2>知识点录入</h2>
+              <div class="small">每行可写一个知识点，也可以直接粘贴已有题库内容。</div>
+            </div>
+            <button id="fillSampleBtn" class="secondary">填入示例</button>
+          </div>
+
+          <div class="tabs" aria-label="知识点类型">
+            <button class="tab active" data-jump="termText">名词解释</button>
+            <button class="tab" data-jump="judgeText">判断题</button>
+            <button class="tab" data-jump="shortText">简答题</button>
+            <button class="tab" data-jump="analysisText">案例辨析题</button>
+          </div>
+
+          <div class="knowledge-grid">
+            <div class="field knowledge-box">
+              <label for="termText">名词解释</label>
+              <textarea id="termText" placeholder="如：种质资源；森林碳汇；生物多样性保护"></textarea>
+            </div>
+            <div class="field knowledge-box">
+              <label for="judgeText">判断题</label>
+              <textarea id="judgeText" placeholder="如：外来树种引种只需关注生长速度，无需考虑生态风险。"></textarea>
+            </div>
+            <div class="field knowledge-box">
+              <label for="shortText">简答题</label>
+              <textarea id="shortText" placeholder="如：简述土壤退化对农田生态系统服务功能的影响。"></textarea>
+            </div>
+            <div class="field knowledge-box">
+              <label for="analysisText">案例辨析题</label>
+              <textarea id="analysisText" placeholder="如：某地推广高产单一品种导致病虫害暴发，请分析技术决策与生态安全之间的关系。"></textarea>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="generateElementsBtn">生成思政元素</button>
+            <button id="generateCasesBtn" class="secondary">生成案例库</button>
+            <button id="generateAllBtn">一键生成全部</button>
+            <button id="submitReviewBtn" class="secondary">提交审核</button>
+          </div>
+        </section>
+
+        <section class="panel section">
+          <div class="section-head">
+            <div>
+              <h2>福建真实案例来源库</h2>
+              <div class="small">案例生成优先使用这里列出的官方来源。建议只添加政府官网、新华网、学习强国等权威页面。</div>
+            </div>
+            <div class="actions">
+              <button id="seedSourcesBtn" class="secondary">加入福建官方来源示例</button>
+              <button id="clearSourcesBtn" class="ghost">清空来源</button>
+            </div>
+          </div>
+
+          <div class="source-form">
+            <div class="field">
+              <label for="sourceTitle">来源标题</label>
+              <input id="sourceTitle" placeholder="如：福建省乡村振兴典型案例">
+            </div>
+            <div class="field">
+              <label for="sourceOrg">发布单位</label>
+              <input id="sourceOrg" placeholder="如：福建省农业农村厅">
+            </div>
+            <div class="field">
+              <label for="sourceUrl">来源链接</label>
+              <input id="sourceUrl" placeholder="https://...">
+            </div>
+            <button id="addSourceBtn">添加来源</button>
+          </div>
+
+          <div class="actions" style="justify-content:flex-start;margin-bottom:12px">
+            <button class="ghost source-search" data-query="福建 农业 乡村振兴 典型案例 site:fj.gov.cn">福建政府官网检索</button>
+            <button class="ghost source-search" data-query="福建 林业 生态文明 site:forestry.fujian.gov.cn">福建林业官网检索</button>
+            <button class="ghost source-search" data-query="福建 农业 科技 乡村振兴 site:www.news.cn">新华网检索</button>
+            <button class="ghost source-search" data-query="福建 农林 乡村振兴 学习强国">学习强国检索</button>
+          </div>
+
+          <div id="sourceArea" class="source-grid">
+            <div class="empty">尚未添加来源。可以先加入示例，也可以从上方官方检索中复制权威网页链接。</div>
+          </div>
+        </section>
+
+        <section class="panel section">
+          <div class="section-head">
+            <div>
+              <h2>思政元素生成区</h2>
+              <div class="small">结果可作为案例库生成的中间素材，也可直接导出。</div>
+            </div>
+            <div id="elementLoader" class="loader"><span class="spinner"></span><span>正在生成</span></div>
+          </div>
+          <div id="elementsArea" class="cards">
+            <div class="empty">尚未生成思政元素。录入知识点后点击“生成思政元素”。</div>
+          </div>
+        </section>
+
+        <section class="panel section">
+          <div class="section-head">
+            <div>
+              <h2>农科思政元素库</h2>
+              <div class="small">审核通过的案例会自动沉淀相应思政元素，后续生成时优先参考已有元素库并继续扩充。</div>
+            </div>
+            <div class="actions">
+              <button id="aiExpandElementsBtn">AI 扩展元素库</button>
+              <button id="saveElementsBtn" class="secondary">保存当前元素</button>
+              <button id="clearElementLibraryBtn" class="ghost">清空元素库</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <input id="elementSearch" placeholder="检索思政元素、价值维度、关键词或关联知识点">
+            <select id="elementDimensionFilter">
+              <option value="全部">全部维度</option>
+            </select>
+            <button id="refreshElementLibraryBtn" class="secondary">刷新元素库</button>
+          </div>
+          <div id="elementLibraryArea">
+            <div class="empty">元素库为空。生成思政元素后可保存当前元素，或在案例审核通过时自动入库。</div>
+          </div>
+        </section>
+
+        <section class="panel section">
+          <div class="section-head">
+            <div>
+              <h2>审核入库</h2>
+              <div class="small">每次生成的内容先进入审核队列，确认专业认知准确、价值融入自然、案例情境适配后，再通过入库。</div>
+            </div>
+            <button id="approveAllBtn" class="secondary">全部通过入库</button>
+          </div>
+          <div id="reviewArea">
+            <div class="empty">暂无待审核内容。生成案例后点击“提交审核”。</div>
+          </div>
+        </section>
+
+        <section class="panel section">
+          <div class="section-head">
+            <div>
+              <h2>课程思政案例库</h2>
+              <div class="small">表格内容可直接点击修改，修改后再导出 Excel。</div>
+            </div>
+            <div id="caseLoader" class="loader"><span class="spinner"></span><span>正在生成</span></div>
+          </div>
+          <div id="caseArea">
+            <div class="empty">尚未生成案例库。可先生成思政元素，再点击“生成案例库”。</div>
+          </div>
+        </section>
+
+        <section class="panel section">
+          <div class="section-head">
+            <div>
+              <h2>累计案例库</h2>
+              <div class="small">这里会记忆历次录入和生成的内容，适合团队持续沉淀、检索、修订和导出。</div>
+            </div>
+            <div class="actions">
+              <button id="exportLibraryBtn" class="secondary">导出累计库</button>
+              <button id="clearLibraryBtn" class="ghost">清空累计库</button>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat"><strong id="statKnowledge">0</strong><span class="small">知识点</span></div>
+            <div class="stat"><strong id="statElements">0</strong><span class="small">思政元素</span></div>
+            <div class="stat"><strong id="statCases">0</strong><span class="small">案例</span></div>
+            <div class="stat"><strong id="statCourses">0</strong><span class="small">课程/专题</span></div>
+          </div>
+
+          <div class="toolbar">
+            <input id="librarySearch" placeholder="检索课程、知识点、思政元素或案例标题">
+            <select id="libraryFilter">
+              <option value="全部">全部题型</option>
+              <option value="名词解释">名词解释</option>
+              <option value="判断题">判断题</option>
+              <option value="简答题">简答题</option>
+              <option value="案例辨析题">案例辨析题</option>
+            </select>
+            <button id="refreshGraphBtn" class="secondary">刷新图谱</button>
+          </div>
+
+          <div id="libraryArea">
+            <div class="empty">累计案例库为空。生成案例后点击“提交审核”，审核通过后会长期保存在当前浏览器中。</div>
+          </div>
+        </section>
+
+        <section class="panel section">
+          <div class="section-head">
+            <div>
+              <h2>知识图谱可视化</h2>
+              <div class="small">自动把课程、知识点、思政元素和案例连接成图谱，帮助发现课程思政素材的覆盖关系。</div>
+            </div>
+          </div>
+          <div class="graph-shell">
+            <div id="graphArea" class="graph-canvas"></div>
+            <aside class="graph-panel">
+              <h3>图谱说明</h3>
+              <p class="small">点击节点可定位到对应内容。鼠标悬停在思政元素节点上，会显示其下关联案例。</p>
+              <div class="legend">
+                <div class="legend-item"><span class="dot" style="background:#28744a"></span>课程/章节</div>
+                <div class="legend-item"><span class="dot" style="background:#21618c"></span>知识点</div>
+                <div class="legend-item"><span class="dot" style="background:#b7791f"></span>思政元素</div>
+                <div class="legend-item"><span class="dot" style="background:#a23b3b"></span>案例</div>
+              </div>
+              <div id="graphDetail" class="graph-detail"></div>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="status" class="status"></div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const state = {
+      elements: [],
+      cases: [],
+      reviews: [],
+      sources: [],
+      elementLibrary: [],
+      library: []
+    };
+
+    const fields = [
+      "courseName", "chapterName", "teachingGoal", "scenario", "provider",
+      "modelName", "endpoint", "apiKey", "temperature",
+      "termText", "judgeText", "shortText", "analysisText"
+    ];
+
+    const knowledgeLabels = {
+      termText: "名词解释",
+      judgeText: "判断题",
+      shortText: "简答题",
+      analysisText: "案例辨析题"
+    };
+
+    const providerPresets = {
+      "deepseek-pro": {
+        endpoint: "https://api.deepseek.com/chat/completions",
+        model: "deepseek-v4-pro"
+      },
+      "deepseek-flash": {
+        endpoint: "https://api.deepseek.com/chat/completions",
+        model: "deepseek-v4-flash"
+      },
+      "openai-compatible": {
+        endpoint: "",
+        model: ""
+      },
+      "demo": {
+        endpoint: "",
+        model: "demo-local"
+      }
+    };
+
+    const officialSourceSeeds = [
+      {
+        title: "漳州市长泰区岩溪镇：创新“336”机制 探索共同富裕“乔美样板”",
+        org: "福建省农业农村厅",
+        url: "https://nynct.fujian.gov.cn/ztzl/xczx/gzjl/202312/t20231212_6326352.htm",
+        note: "福建省乡村振兴典型案例，可用于乡村振兴、基层治理、产业发展相关课程思政案例。"
+      },
+      {
+        title: "三明市沙县区俞邦村：小吃富民 大道共行",
+        org: "福建省农业农村厅",
+        url: "https://nynct.fujian.gov.cn/ztzl/xczx/gzjl/202312/t20231212_6326347.htm",
+        note: "福建乡村产业振兴案例，可连接农产品加工、乡村产业链、共同富裕。"
+      },
+      {
+        title: "打造生态文明新范本：福建同安军营村和白交祠村的蝶变之路",
+        org: "福建省人民政府门户网站",
+        url: "https://www.fujian.gov.cn/zwgk/ztzl/sxzygwzxsggkml/sxzygwzxsggkml/sxzyxw/202501/t20250106_6699298.htm",
+        note: "福建生态文明建设真实案例，可用于生态修复、绿色发展、乡村振兴。"
+      },
+      {
+        title: "全省首个！福建省习近平生态文明思想实践基地正式揭牌",
+        org: "福建省林业局",
+        url: "https://forestry.fujian.gov.cn/zwgk/lydt/202211/t20221109_6038395.htm",
+        note: "林业生态文明教育案例，可连接森林资源保护、生态文明实践教学。"
+      },
+      {
+        title: "福建省首批习近平生态文明思想实践基地授牌",
+        org: "福建省人民政府门户网站",
+        url: "https://www.fujian.gov.cn/zwgk/ztzl/sxzygwzxsggkml/sxzygwzxsggkml/sxzyxw/202403/t20240306_6409216.htm",
+        note: "生态文明实践基地案例，可用于课程思政中的价值引领与实践育人。"
+      }
+    ];
+
+    function toast(message) {
+      const node = $("status");
+      node.textContent = message;
+      node.classList.add("show");
+      window.clearTimeout(toast.timer);
+      toast.timer = window.setTimeout(() => node.classList.remove("show"), 2600);
+    }
+
+    function collectKnowledge() {
+      return Object.entries(knowledgeLabels)
+        .map(([id, label]) => ({
+          type: label,
+          content: $(id).value.split(/\n+/).map(s => s.trim()).filter(Boolean)
+        }))
+        .filter(group => group.content.length);
+    }
+
+    function collectForm() {
+      const data = {};
+      fields.forEach(id => data[id] = $(id).value.trim());
+      data.knowledge = collectKnowledge();
+      return data;
+    }
+
+    function requireKnowledge() {
+      const form = collectForm();
+      if (!form.knowledge.length) {
+        toast("请先输入至少一个知识点");
+        return null;
+      }
+      return form;
+    }
+
+    function setLoading(which, isLoading) {
+      const loader = which === "element" ? $("elementLoader") : $("caseLoader");
+      loader.classList.toggle("show", isLoading);
+      ["generateElementsBtn", "generateCasesBtn", "generateAllBtn", "submitReviewBtn"].forEach(id => $(id).disabled = isLoading);
+      if ($("aiExpandElementsBtn")) $("aiExpandElementsBtn").disabled = isLoading;
+    }
+
+    function stripCodeFence(text) {
+      return text.replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim();
+    }
+
+    function parseJson(text) {
+      const cleaned = stripCodeFence(text);
+      try { return JSON.parse(cleaned); } catch (error) {}
+      const match = cleaned.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+      if (match) {
+        try { return JSON.parse(match[0]); } catch (error) {}
+      }
+      throw new Error("模型返回内容不是可解析的 JSON");
+    }
+
+    async function callModel(messages, schemaHint) {
+      const form = collectForm();
+      if (form.provider === "demo" || !form.apiKey || !form.endpoint) {
+        return demoResponse(schemaHint, form);
+      }
+
+      let response;
+      try {
+        response = await fetch(form.endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${form.apiKey}`
+          },
+          body: JSON.stringify({
+            model: form.modelName,
+            temperature: Number(form.temperature || 0.7),
+            response_format: { type: "json_object" },
+            messages
+          })
+        });
+      } catch (error) {
+        console.warn("模型接口直连失败，已切换演示生成：", error);
+        toast("浏览器直连模型接口受限，已用演示生成");
+        return demoResponse(schemaHint, form);
+      }
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        if (response.status === 400 || response.status === 404 || response.status === 422) {
+          console.warn("模型接口返回错误，已切换演示生成：", response.status, errorText);
+          toast("模型接口参数未通过，已用演示生成");
+          return demoResponse(schemaHint, form);
+        }
+        throw new Error(`接口调用失败：${response.status} ${errorText.slice(0, 160)}`);
+      }
+
+      const json = await response.json();
+      const content = json.choices?.[0]?.message?.content;
+      if (!content) throw new Error("模型没有返回有效内容");
+      return parseJson(content);
+    }
+
+    function systemPrompt() {
+      return [
+        "你是一名农林高校课程思政教学设计专家。",
+        "请坚持专业准确、价值引领自然融入、避免空泛口号。",
+        "输出必须是严格 JSON，不要输出 Markdown。",
+        "案例应适合中国农林类课程教学，可包含生态文明、粮食安全、乡村振兴、科技报国、生物安全、耕地保护、种业振兴、绿色发展、劳动教育、科研伦理等维度。"
+      ].join("");
+    }
+
+    function buildElementPrompt(form) {
+      return {
+        role: "user",
+        content: JSON.stringify({
+          task: "根据课程知识点生成课程思政元素",
+          courseName: form.courseName,
+          chapterName: form.chapterName,
+          teachingGoal: form.teachingGoal,
+          scenario: form.scenario,
+          knowledge: form.knowledge,
+          existingElementLibrary: state.elementLibrary,
+          requirements: [
+            "不要只输出固定四类通用元素；必须根据每个具体知识点生成差异化、可教学使用的农科思政元素",
+            "思政元素必须与 knowledgePoint 高度相符，不能为了丰富而套用无关维度",
+            "每个知识点优先生成2个高匹配元素；只有确有专业连接时才生成第3个",
+            "如果某个价值维度与知识点连接较弱，请不要输出；宁可减少数量，也要保证匹配度",
+            "元素标题要具体，避免空泛口号；professionalAnchor必须明确说明与知识点的专业连接",
+            "可覆盖生态文明、粮食安全、种业振兴、耕地保护、生物安全、双碳战略、乡村振兴、科技自立自强、科研伦理、劳动教育、农民主体、共同富裕、山海协作、生态产品价值实现、文化传承、依法治农、灾害韧性、资源节约、数字农业等维度"
+          ],
+          output: {
+            elements: [
+              {
+                title: "元素标题",
+                dimension: "价值维度",
+                value: "思政内涵",
+                professionalAnchor: "与农林专业知识点的连接",
+                knowledgeType: "题型",
+                knowledgePoint: "关联知识点",
+                keywords: ["关键词"]
+              }
+            ]
+          }
+        })
+      };
+    }
+
+    function buildCasePrompt(form) {
+      return {
+        role: "user",
+        content: JSON.stringify({
+          task: "基于知识点和思政元素生成课程思政案例库表格数据",
+          courseName: form.courseName,
+          chapterName: form.chapterName,
+          teachingGoal: form.teachingGoal,
+          scenario: form.scenario,
+          knowledge: form.knowledge,
+          elements: state.elements,
+          officialSources: state.sources,
+          requirements: [
+            "案例必须优先使用 officialSources 中的福建省真实案例来源",
+            "每条案例必须列出 sourceTitle、sourceOrg、sourceUrl、sourceUse",
+            "不得虚构来源链接；如果现有来源不匹配，请在 sourceNeeded 中说明需要补充什么官方来源",
+            "每个案例必须体现专业知识点与思政元素的自然连接",
+            "案例材料要具体，可用于课堂讨论或实践教学",
+            "每条案例给出讨论问题、课堂使用方式、评价方式和预期育人成效"
+          ],
+          output: {
+            cases: [
+              {
+                knowledgeType: "题型",
+                knowledgePoint: "知识点",
+                ideologicalElement: "思政元素",
+                caseTitle: "案例标题",
+                caseSummary: "案例概述",
+                caseMaterial: "案例材料",
+                discussionQuestions: "问题链",
+                teachingUse: "课堂融入方式",
+                assessment: "评价方式",
+                expectedOutcome: "预期成效",
+                sourceTitle: "来源标题",
+                sourceOrg: "发布单位",
+                sourceUrl: "来源链接",
+                sourceUse: "如何引用该来源支撑案例",
+                sourceNeeded: "如无匹配来源，说明需要补充的官方来源"
+              }
+            ]
+          }
+        })
+      };
+    }
+
+    function buildElementLibraryPrompt(form) {
+      return {
+        role: "user",
+        content: JSON.stringify({
+          task: "建设并扩展农林专业课程思政元素库",
+          courseName: form.courseName,
+          chapterName: form.chapterName,
+          teachingGoal: form.teachingGoal,
+          scenario: form.scenario,
+          currentKnowledge: form.knowledge,
+          currentElements: state.elements,
+          existingElementLibrary: state.elementLibrary,
+          approvedCaseLibrary: state.library.slice(0, 80),
+          officialSources: state.sources,
+          requirements: [
+            "请像建设知识库一样生成可长期复用的农科思政元素，而不是只服务单次案例",
+            "根据当前知识点识别专业概念差异，补充缺失的价值维度、典型关键词和专业锚点",
+            "同一知识点优先给出2个高匹配元素；只有专业连接清晰时再补充第3个",
+            "不得把种业安全、双碳、耕地保护、生物安全等维度随意套用到不相关知识点",
+            "避免与 existingElementLibrary 完全重复；如已有元素可优化，则输出更精准版本",
+            "元素必须能被教师直接用于案例生成、课堂讨论、教学目标表述和审核入库"
+          ],
+          output: {
+            elements: [
+              {
+                title: "可复用元素标题",
+                dimension: "价值维度",
+                value: "思政内涵",
+                professionalAnchor: "专业知识点连接方式",
+                knowledgeType: "题型或知识类型",
+                knowledgePoint: "关联知识点",
+                keywords: ["关键词"]
+              }
+            ]
+          }
+        })
+      };
+    }
+
+    async function generateElements() {
+      const form = requireKnowledge();
+      if (!form) return;
+      setLoading("element", true);
+      try {
+        const result = await callModel([
+          { role: "system", content: systemPrompt() },
+          buildElementPrompt(form)
+        ], "elements");
+        state.elements = (result.elements || []).map(normalizeElement);
+        renderElements();
+        renderElementLibrary();
+        renderGraph();
+        persist(false);
+        toast("思政元素已生成");
+      } catch (error) {
+        console.error(error);
+        toast(error.message || "生成失败");
+      } finally {
+        setLoading("element", false);
+      }
+    }
+
+    async function aiExpandElementLibrary() {
+      const form = requireKnowledge();
+      if (!form) return;
+      setLoading("element", true);
+      try {
+        const result = await callModel([
+          { role: "system", content: systemPrompt() },
+          buildElementLibraryPrompt(form)
+        ], "elements");
+        const generated = (result.elements || []).map(normalizeElement);
+        generated.forEach(element => upsertElementLibraryItem(element, 0));
+        state.elements = generated;
+        renderElements();
+        renderElementLibrary();
+        renderGraph();
+        persist(false);
+        toast(`AI 已扩展 ${generated.length} 个农科思政元素`);
+      } catch (error) {
+        console.error(error);
+        toast(error.message || "AI 扩展失败");
+      } finally {
+        setLoading("element", false);
+      }
+    }
+
+    async function generateCases() {
+      const form = requireKnowledge();
+      if (!form) return;
+      if (!state.elements.length) {
+        state.elements = demoElements(form);
+        renderElements();
+      }
+      setLoading("case", true);
+      try {
+        const result = await callModel([
+          { role: "system", content: systemPrompt() },
+          buildCasePrompt(form)
+        ], "cases");
+        state.cases = (result.cases || []).map(normalizeCase);
+        renderCases();
+        renderGraph();
+        persist(false);
+        toast("案例库已生成");
+      } catch (error) {
+        console.error(error);
+        toast(error.message || "生成失败");
+      } finally {
+        setLoading("case", false);
+      }
+    }
+
+    async function generateAll() {
+      await generateElements();
+      if (state.elements.length) await generateCases();
+    }
+
+    function normalizeCase(item, index) {
+      return {
+        id: index + 1,
+        knowledgeType: item.knowledgeType || "",
+        knowledgePoint: item.knowledgePoint || "",
+        ideologicalElement: item.ideologicalElement || "",
+        caseTitle: item.caseTitle || "",
+        caseSummary: item.caseSummary || "",
+        caseMaterial: item.caseMaterial || "",
+        discussionQuestions: item.discussionQuestions || "",
+        teachingUse: item.teachingUse || "",
+        assessment: item.assessment || "",
+        expectedOutcome: item.expectedOutcome || "",
+        sourceTitle: item.sourceTitle || "",
+        sourceOrg: item.sourceOrg || "",
+        sourceUrl: item.sourceUrl || "",
+        sourceUse: item.sourceUse || "",
+        sourceNeeded: item.sourceNeeded || ""
+      };
+    }
+
+    function normalizeElement(item, index) {
+      return {
+        id: item.id || index + 1,
+        title: item.title || `思政元素 ${index + 1}`,
+        dimension: item.dimension || "农科价值引领",
+        value: item.value || "",
+        professionalAnchor: item.professionalAnchor || "",
+        knowledgeType: item.knowledgeType || item.type || "",
+        knowledgePoint: item.knowledgePoint || item.point || "",
+        keywords: Array.isArray(item.keywords) ? item.keywords : String(item.keywords || "").split(/[，,、]/).map(key => key.trim()).filter(Boolean),
+        useCount: item.useCount || 0,
+        createdAt: item.createdAt || new Date().toISOString()
+      };
+    }
+
+    function renderElements() {
+      const area = $("elementsArea");
+      if (!state.elements.length) {
+        area.innerHTML = '<div class="empty">尚未生成思政元素。录入知识点后点击“生成思政元素”。</div>';
+        return;
+      }
+      area.innerHTML = state.elements.map(item => `
+        <article class="element-card">
+          <h3>${escapeHtml(item.title)}</h3>
+          <p><strong>关联知识点：</strong>${escapeHtml([item.knowledgeType, item.knowledgePoint].filter(Boolean).join(" / ") || "综合知识点")}</p>
+          <p><strong>价值维度：</strong>${escapeHtml(item.dimension)}</p>
+          <p><strong>思政内涵：</strong>${escapeHtml(item.value)}</p>
+          <p><strong>专业连接：</strong>${escapeHtml(item.professionalAnchor)}</p>
+          <div class="badge-row">${(item.keywords || []).map(key => `<span class="badge">${escapeHtml(key)}</span>`).join("")}</div>
+        </article>
+      `).join("");
+    }
+
+    const caseColumns = [
+      ["knowledgeType", "题型"],
+      ["knowledgePoint", "知识点"],
+      ["ideologicalElement", "思政元素"],
+      ["caseTitle", "案例标题"],
+      ["caseSummary", "案例概述"],
+      ["caseMaterial", "案例材料"],
+      ["discussionQuestions", "问题链"],
+      ["teachingUse", "课堂融入方式"],
+      ["assessment", "评价方式"],
+      ["expectedOutcome", "预期成效"],
+      ["sourceTitle", "来源标题"],
+      ["sourceOrg", "发布单位"],
+      ["sourceUrl", "来源链接"],
+      ["sourceUse", "引用说明"]
+    ];
+
+    function renderCases() {
+      const area = $("caseArea");
+      if (!state.cases.length) {
+        area.innerHTML = '<div class="empty">尚未生成案例库。可先生成思政元素，再点击“生成案例库”。</div>';
+        return;
+      }
+      area.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>序号</th>${caseColumns.map(([, label]) => `<th>${label}</th>`).join("")}</tr></thead>
+            <tbody>
+              ${state.cases.map((row, rowIndex) => `
+                <tr id="${escapeHtml(row.domId || makeEntryDomId(row))}">
+                  <td>${rowIndex + 1}</td>
+                  ${caseColumns.map(([key]) => `<td contenteditable="true" data-row="${rowIndex}" data-key="${key}">${escapeHtml(row[key] || "")}</td>`).join("")}
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      area.querySelectorAll("[contenteditable]").forEach(cell => {
+        cell.addEventListener("input", () => {
+          const row = Number(cell.dataset.row);
+          const key = cell.dataset.key;
+          state.cases[row][key] = cell.innerText.trim();
+          persist(false);
+        });
+      });
+    }
+
+    function makeEntryFromCase(item) {
+      const form = collectForm();
+      const element = state.elements.find(el => el.title === item.ideologicalElement) || {};
+      return {
+        id: makeId(),
+        createdAt: new Date().toISOString(),
+        courseName: form.courseName || "未命名课程",
+        chapterName: form.chapterName || "",
+        teachingGoal: form.teachingGoal || "",
+        scenario: form.scenario || "",
+        knowledgeType: item.knowledgeType || "",
+        knowledgePoint: item.knowledgePoint || "",
+        ideologicalElement: item.ideologicalElement || "",
+        elementDimension: element.dimension || "",
+        elementValue: element.value || "",
+        professionalAnchor: element.professionalAnchor || "",
+        elementKnowledgeType: element.knowledgeType || item.knowledgeType || "",
+        elementKnowledgePoint: element.knowledgePoint || item.knowledgePoint || "",
+        elementKeywords: element.keywords || [],
+        caseTitle: item.caseTitle || "",
+        caseSummary: item.caseSummary || "",
+        caseMaterial: item.caseMaterial || "",
+        discussionQuestions: item.discussionQuestions || "",
+        teachingUse: item.teachingUse || "",
+        assessment: item.assessment || "",
+        expectedOutcome: item.expectedOutcome || "",
+        sourceTitle: item.sourceTitle || "",
+        sourceOrg: item.sourceOrg || "",
+        sourceUrl: item.sourceUrl || "",
+        sourceUse: item.sourceUse || "",
+        sourceNeeded: item.sourceNeeded || "",
+        reviewStatus: "待审核",
+        reviewNote: "",
+        reviewer: "",
+        reviewedAt: ""
+      };
+    }
+
+    function submitReview() {
+      syncEditableTable();
+      if (!state.cases.length) {
+        toast("请先生成案例库");
+        return;
+      }
+      const entries = state.cases.map(makeEntryFromCase);
+      const existing = new Set(state.reviews.map(entryKey));
+      const added = entries.filter(item => !existing.has(entryKey(item)));
+      state.reviews = added.concat(state.reviews);
+      renderReviews();
+      persist(false);
+      toast(added.length ? `已提交 ${added.length} 条待审核内容` : "没有新的待审核内容");
+    }
+
+    function renderReviews() {
+      const area = $("reviewArea");
+      if (!state.reviews.length) {
+        area.innerHTML = '<div class="empty">暂无待审核内容。生成案例后点击“提交审核”。</div>';
+        return;
+      }
+      area.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>操作</th><th>状态</th><th>课程</th><th>题型</th><th>知识点</th><th>思政元素</th><th>案例标题</th><th>来源</th><th>审核意见</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.reviews.map((row, index) => `
+                <tr>
+                  <td>
+                    <button class="secondary delete-row" data-review-action="approve" data-index="${index}">通过</button>
+                    <button class="ghost delete-row" data-review-action="reject" data-index="${index}">退回</button>
+                    <button class="delete-row" data-review-action="remove" data-index="${index}">删除</button>
+                  </td>
+                  <td>${escapeHtml(row.reviewStatus || "待审核")}</td>
+                  <td>${escapeHtml(joinCourse(row))}</td>
+                  <td>${escapeHtml(row.knowledgeType)}</td>
+                  <td>${escapeHtml(row.knowledgePoint)}</td>
+                  <td>${escapeHtml(row.ideologicalElement)}</td>
+                  <td>${escapeHtml(row.caseTitle)}</td>
+                  <td>${sourceLinkHtml(row)}</td>
+                  <td contenteditable="true" data-review-note="${index}">${escapeHtml(row.reviewNote || "")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      area.querySelectorAll("[data-review-action]").forEach(button => {
+        button.addEventListener("click", () => {
+          handleReviewAction(button.dataset.reviewAction, Number(button.dataset.index));
+        });
+      });
+      area.querySelectorAll("[data-review-note]").forEach(cell => {
+        cell.addEventListener("input", () => {
+          const index = Number(cell.dataset.reviewNote);
+          state.reviews[index].reviewNote = cell.innerText.trim();
+          persist(false);
+        });
+      });
+    }
+
+    function handleReviewAction(action, index) {
+      syncReviewNotes();
+      const item = state.reviews[index];
+      if (!item) return;
+      if (action === "approve") {
+        approveReview(index);
+      } else if (action === "reject") {
+        state.reviews[index].reviewStatus = "已退回";
+        state.reviews[index].reviewedAt = new Date().toISOString();
+        renderReviews();
+        persist(false);
+        toast("已退回，可修改当前案例后重新提交审核");
+      } else if (action === "remove") {
+        state.reviews.splice(index, 1);
+        renderReviews();
+        persist(false);
+        toast("已从审核队列删除");
+      }
+    }
+
+    function approveReview(index) {
+      const item = state.reviews[index];
+      const approved = {
+        ...item,
+        reviewStatus: "已通过",
+        reviewedAt: new Date().toISOString()
+      };
+      if (!state.library.some(saved => entryKey(saved) === entryKey(approved))) {
+        state.library.unshift(approved);
+      }
+      upsertElementFromEntry(approved);
+      state.reviews.splice(index, 1);
+      renderReviews();
+      renderElementLibrary();
+      renderLibrary();
+      renderGraph();
+      persist(false);
+      toast("已审核通过并入库");
+    }
+
+    function approveAllReviews() {
+      syncReviewNotes();
+      if (!state.reviews.length) {
+        toast("暂无待审核内容");
+        return;
+      }
+      const count = state.reviews.length;
+      [...state.reviews].forEach(item => {
+        const approved = {
+          ...item,
+          reviewStatus: "已通过",
+          reviewedAt: new Date().toISOString()
+        };
+        if (!state.library.some(saved => entryKey(saved) === entryKey(approved))) {
+          state.library.unshift(approved);
+        }
+        upsertElementFromEntry(approved);
+      });
+      state.reviews = [];
+      renderReviews();
+      renderElementLibrary();
+      renderLibrary();
+      renderGraph();
+      persist(false);
+      toast(`已通过并入库 ${count} 条内容`);
+    }
+
+    function syncReviewNotes() {
+      document.querySelectorAll("[data-review-note]").forEach(cell => {
+        const index = Number(cell.dataset.reviewNote);
+        if (state.reviews[index]) state.reviews[index].reviewNote = cell.innerText.trim();
+      });
+    }
+
+    function upsertElementFromEntry(entry) {
+      const element = normalizeElement({
+        title: entry.ideologicalElement,
+        dimension: entry.elementDimension,
+        value: entry.elementValue,
+        professionalAnchor: entry.professionalAnchor,
+        knowledgeType: entry.elementKnowledgeType || entry.knowledgeType,
+        knowledgePoint: entry.elementKnowledgePoint || entry.knowledgePoint,
+        keywords: entry.elementKeywords || []
+      }, state.elementLibrary.length);
+      if (!element.title) return;
+      upsertElementLibraryItem(element, 1);
+    }
+
+    function upsertElementLibraryItem(element, increment = 0) {
+      const key = elementKey(element);
+      const existing = state.elementLibrary.find(item => elementKey(item) === key);
+      if (existing) {
+        existing.useCount = (existing.useCount || 0) + increment;
+        existing.value = existing.value || element.value;
+        existing.professionalAnchor = existing.professionalAnchor || element.professionalAnchor;
+        existing.keywords = uniqueList([...(existing.keywords || []), ...(element.keywords || [])]);
+        existing.updatedAt = new Date().toISOString();
+      } else {
+        state.elementLibrary.unshift({
+          ...element,
+          id: makeId(),
+          useCount: increment,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        });
+      }
+    }
+
+    function elementKey(item) {
+      return [item.title, item.dimension, item.knowledgePoint].join("|").toLowerCase();
+    }
+
+    function uniqueList(items) {
+      return [...new Set(items.map(item => String(item || "").trim()).filter(Boolean))];
+    }
+
+    function demoResponse(schemaHint, form) {
+      if (schemaHint === "elements") return { elements: demoElements(form) };
+      return { cases: demoCases(form) };
+    }
+
+    function flattenKnowledge(form) {
+      return form.knowledge.flatMap(group => group.content.map(point => ({
+        type: group.type,
+        point
+      })));
+    }
+
+    const elementTaxonomy = [
+      { category: "seed", match: ["种质", "种子", "品种", "育种", "良种", "基因"], title: "种源自主与种业振兴", dimension: "粮食安全与科技自立", value: "引导学生理解种质资源和育种技术对国家粮食安全、生态安全和农业科技自立自强的基础性意义。", keywords: ["种业振兴", "粮食安全", "科技自立"] },
+      { category: "seed", match: ["种质", "种子", "品种", "育种", "良种", "基因"], title: "种质资源保护与代际责任", dimension: "资源保护与长远发展", value: "引导学生认识种质资源保护对未来农业创新和生物多样性维护的长远价值。", keywords: ["种质保护", "代际责任", "生物多样性"] },
+      { category: "carbon", match: ["碳", "碳汇", "固碳", "双碳"], title: "双碳战略与生态产品价值实现", dimension: "生态文明与国家战略", value: "把碳汇形成机理与碳达峰碳中和目标相连接，引导学生认识农林生态系统的公共价值。", keywords: ["双碳战略", "森林碳汇", "生态价值"] },
+      { category: "carbon", match: ["碳", "碳汇", "固碳", "双碳"], title: "长期监测与科学核算责任", dimension: "科研诚信与精准治理", value: "引导学生理解碳汇核算依赖长期、真实、可验证的数据，形成严谨治学与规范监测意识。", keywords: ["碳汇核算", "长期监测", "科研诚信"] },
+      { category: "soil", match: ["土壤", "耕地", "地力", "退化", "盐碱"], title: "耕地保护与资源节约", dimension: "国土安全与可持续发展", value: "引导学生把土壤健康和耕地质量视为农业根基，形成保护资源、节约利用和长期治理意识。", keywords: ["耕地保护", "土壤健康", "资源节约"] },
+      { category: "biosecurity", match: ["外来", "入侵", "病虫", "检疫", "生物安全"], title: "生物安全与风险治理", dimension: "总体国家安全观", value: "引导学生理解引种、病虫害防控和生态系统管理中的风险评估责任，避免片面追求短期效益。", keywords: ["生物安全", "风险评估", "生态安全"] },
+      { category: "input", match: ["农药", "化肥", "污染", "面源", "绿色防控"], title: "绿色防控与源头减污", dimension: "绿色发展", value: "引导学生在投入品使用和病虫害治理中兼顾产量、质量安全和生态环境保护。", keywords: ["绿色防控", "面源污染", "质量安全"] },
+      { category: "water", match: ["水", "灌溉", "湿地", "流域"], title: "水资源协同治理", dimension: "人与自然和谐共生", value: "引导学生理解农业用水、湿地保护和流域治理之间的系统关系，形成节水优先和综合治理意识。", keywords: ["节水农业", "湿地保护", "流域治理"] },
+      { category: "rural", match: ["乡村", "农民", "合作社", "产业", "小吃", "共富"], title: "乡村产业振兴与共同富裕", dimension: "服务三农", value: "引导学生关注农业科技如何服务农民增收、区域产业发展和共同富裕。", keywords: ["乡村振兴", "共同富裕", "服务三农"] },
+      { category: "digital", match: ["数据", "遥感", "智能", "数字", "模型"], title: "数字农业与精准治理", dimension: "新质生产力", value: "引导学生认识数字技术提升农林治理效率的同时，也要重视数据真实、算法责任和基层可用性。", keywords: ["数字农业", "精准治理", "数据伦理"] },
+      { category: "research", match: ["实验", "论文", "数据", "调查", "样方"], title: "科研诚信与实事求是", dimension: "科研伦理", value: "引导学生在实验设计、数据记录和调查分析中坚持真实、规范、可重复的科学精神。", keywords: ["科研诚信", "实事求是", "规范研究"] },
+      { category: "disaster", match: ["灾害", "干旱", "洪涝", "台风", "韧性"], title: "防灾减灾与农业韧性", dimension: "生命共同体与公共责任", value: "引导学生从韧性农业和生态系统稳定性角度理解灾害防控、风险预案和公共服务。", keywords: ["防灾减灾", "韧性农业", "公共责任"] },
+      { category: "forest", match: ["森林", "林木", "天然林", "人工林", "生态修复"], title: "森林经营与山水林田湖草系统治理", dimension: "生态文明", value: "引导学生理解森林经营既是生产技术问题，也是生态系统整体保护和修复问题。", keywords: ["森林经营", "系统治理", "生态修复"] },
+      { category: "local", match: ["茶", "菌", "花卉", "水果", "特色"], title: "福建特色农业与文化传承", dimension: "地方认同与产业报国", value: "引导学生把区域特色农林产业与文化传承、品牌建设和科技赋能结合起来。", keywords: ["福建特色农业", "文化传承", "品牌强农"] }
+    ];
+
+    function demoElements(form) {
+      const points = flattenKnowledge(form);
+      const base = points.length ? points : [{ type: "综合知识点", point: "农林专业核心知识" }];
+      const generated = [];
+      base.forEach(item => {
+        const selected = selectRelevantRules(item.point);
+        selected.forEach(rule => {
+          generated.push(normalizeElement({
+            title: `${rule.title}：${truncate(item.point, 12)}`,
+            dimension: rule.dimension,
+            value: rule.value,
+            professionalAnchor: `围绕“${item.point}”，引导学生从专业原理、现实生产约束和公共价值三个层面分析其育人意义。`,
+            knowledgeType: item.type,
+            knowledgePoint: item.point,
+            keywords: rule.keywords
+          }, generated.length));
+        });
+      });
+      return generated.slice(0, Math.min(18, generated.length));
+    }
+
+    function selectRelevantRules(point) {
+      const matched = elementTaxonomy.filter(rule => rule.match.some(word => point.includes(word)));
+      if (matched.length) return uniqueRules(matched).slice(0, 3);
+      const broad = [];
+      if (/[生态|环境|保护|资源|多样性]/.test(point)) {
+        broad.push(...elementTaxonomy.filter(rule => ["forest", "water", "soil", "biosecurity"].includes(rule.category)));
+      }
+      if (/[技术|方法|测定|评价|调查|分析]/.test(point)) {
+        broad.push(...elementTaxonomy.filter(rule => ["research", "digital"].includes(rule.category)));
+      }
+      if (/[农业|农田|作物|生产|经营]/.test(point)) {
+        broad.push(...elementTaxonomy.filter(rule => ["soil", "input", "rural"].includes(rule.category)));
+      }
+      const selected = uniqueRules(broad).slice(0, 2);
+      if (selected.length) return selected;
+      return [{
+        category: "manual",
+        title: "待人工确认的专业价值连接",
+        dimension: "待审核",
+        value: "该知识点暂未匹配到高置信度农科思政元素，建议教师结合课程目标补充更贴合的价值维度。",
+        keywords: ["待审核", "专业匹配", "人工确认"]
+      }];
+    }
+
+    function uniqueRules(rules) {
+      const seen = new Set();
+      return rules.filter(rule => {
+        if (seen.has(rule.title)) return false;
+        seen.add(rule.title);
+        return true;
+      });
+    }
+
+    function demoCases(form) {
+      const points = flattenKnowledge(form);
+      const elements = state.elements.length ? state.elements : demoElements(form);
+      const base = points.length ? points : [
+        { type: "名词解释", point: "森林碳汇" },
+        { type: "简答题", point: "土壤退化对农田生态系统服务功能的影响" }
+      ];
+      return base.map((item, index) => {
+        const matchedElements = elements.filter(element => element.knowledgePoint === item.point);
+        const element = (matchedElements.length ? matchedElements : elements)[index % (matchedElements.length || elements.length)];
+        const source = (state.sources.length ? state.sources : officialSourceSeeds)[index % (state.sources.length || officialSourceSeeds.length)];
+        return normalizeCase({
+          knowledgeType: item.type,
+          knowledgePoint: item.point,
+          ideologicalElement: element.title,
+          caseTitle: `${item.point}中的${element.dimension}案例`,
+          caseSummary: `围绕“${item.point}”设计真实农林生产情境，引导学生从专业机理、社会责任和生态影响三个层面开展分析。`,
+          caseMaterial: `某地区在推进农业或林业提质增效过程中，面临产量提升、资源保护和农户收益之间的平衡。教师提供监测数据、政策背景和生产主体访谈摘要，要求学生判断技术方案的科学性与公共价值。`,
+          discussionQuestions: `1. 该知识点对应的关键专业原理是什么？\n2. 技术方案可能带来哪些生态、经济和社会影响？\n3. 如何提出兼顾生产效益与公共利益的优化建议？`,
+          teachingUse: `课前布置资料阅读；课中小组辨析并形成方案；课后以案例报告或思政反思卡沉淀到课程案例库。`,
+          assessment: `从专业准确性、证据使用、价值判断、方案可行性和团队表达五个维度评价。`,
+          expectedOutcome: `学生能够把专业知识用于真实农林问题分析，增强生态责任、强农兴农使命感和规范科研意识。`,
+          sourceTitle: source.title,
+          sourceOrg: source.org,
+          sourceUrl: source.url,
+          sourceUse: `以“${source.title}”作为福建真实情境来源，提取其中的生态治理、产业发展或乡村振兴事实作为案例材料。`
+        }, index);
+      });
+    }
+
+    function renderLibrary() {
+      const entries = filteredLibrary();
+      updateStats();
+      const area = $("libraryArea");
+      if (!state.library.length) {
+        area.innerHTML = '<div class="empty">累计案例库为空。生成案例后点击“提交审核”，审核通过后会长期保存在当前浏览器中。</div>';
+        return;
+      }
+      if (!entries.length) {
+        area.innerHTML = '<div class="empty">没有匹配当前检索条件的入库内容。</div>';
+        return;
+      }
+      area.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>操作</th><th>入库时间</th><th>课程/章节</th><th>题型</th><th>知识点</th><th>思政元素</th><th>案例标题</th><th>案例概述</th><th>来源</th><th>课堂融入</th><th>审核意见</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${entries.map(row => `
+                <tr>
+                  <td><button class="delete-row" data-delete-library="${row.id}">移除</button></td>
+                  <td>${escapeHtml(formatDate(row.reviewedAt || row.createdAt))}</td>
+                  <td>${escapeHtml(joinCourse(row))}</td>
+                  <td>${escapeHtml(row.knowledgeType)}</td>
+                  <td>${escapeHtml(row.knowledgePoint)}</td>
+                  <td>${escapeHtml(row.ideologicalElement)}</td>
+                  <td>${escapeHtml(row.caseTitle)}</td>
+                  <td>${escapeHtml(row.caseSummary)}</td>
+                  <td>${sourceLinkHtml(row)}</td>
+                  <td>${escapeHtml(row.teachingUse)}</td>
+                  <td>${escapeHtml(row.reviewNote || "已确认知识点、思政元素和案例匹配")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      area.querySelectorAll("[data-delete-library]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.library = state.library.filter(item => item.id !== button.dataset.deleteLibrary);
+          renderLibrary();
+          renderGraph();
+          persist(false);
+          toast("已从累计库移除");
+        });
+      });
+    }
+
+    function renderElementLibrary() {
+      updateElementDimensionOptions();
+      const area = $("elementLibraryArea");
+      const entries = filteredElementLibrary();
+      if (!state.elementLibrary.length) {
+        area.innerHTML = '<div class="empty">元素库为空。生成思政元素后可保存当前元素，或在案例审核通过时自动入库。</div>';
+        return;
+      }
+      if (!entries.length) {
+        area.innerHTML = '<div class="empty">没有匹配当前筛选条件的思政元素。</div>';
+        return;
+      }
+      area.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>操作</th><th>元素标题</th><th>价值维度</th><th>关联知识点</th><th>思政内涵</th><th>专业连接</th><th>关键词</th><th>使用次数</th></tr>
+            </thead>
+            <tbody>
+              ${entries.map(item => `
+                <tr>
+                  <td><button class="delete-row" data-delete-element="${item.id}">移除</button></td>
+                  <td>${escapeHtml(item.title)}</td>
+                  <td>${escapeHtml(item.dimension)}</td>
+                  <td>${escapeHtml([item.knowledgeType, item.knowledgePoint].filter(Boolean).join(" / "))}</td>
+                  <td>${escapeHtml(item.value)}</td>
+                  <td>${escapeHtml(item.professionalAnchor)}</td>
+                  <td>${escapeHtml((item.keywords || []).join("、"))}</td>
+                  <td>${item.useCount || 0}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      area.querySelectorAll("[data-delete-element]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.elementLibrary = state.elementLibrary.filter(item => item.id !== button.dataset.deleteElement);
+          renderElementLibrary();
+          persist(false);
+          toast("已从元素库移除");
+        });
+      });
+    }
+
+    function filteredElementLibrary() {
+      const keyword = ($("elementSearch")?.value || "").trim().toLowerCase();
+      const dimension = $("elementDimensionFilter")?.value || "全部";
+      return state.elementLibrary.filter(item => {
+        const dimensionOk = dimension === "全部" || item.dimension === dimension;
+        const haystack = [
+          item.title, item.dimension, item.value, item.professionalAnchor,
+          item.knowledgeType, item.knowledgePoint, (item.keywords || []).join(" ")
+        ].join(" ").toLowerCase();
+        return dimensionOk && (!keyword || haystack.includes(keyword));
+      });
+    }
+
+    function updateElementDimensionOptions() {
+      const select = $("elementDimensionFilter");
+      if (!select) return;
+      const current = select.value || "全部";
+      const dimensions = uniqueList(state.elementLibrary.map(item => item.dimension));
+      select.innerHTML = '<option value="全部">全部维度</option>' + dimensions.map(item => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`).join("");
+      select.value = dimensions.includes(current) ? current : "全部";
+    }
+
+    function saveCurrentElements() {
+      if (!state.elements.length) {
+        toast("请先生成思政元素");
+        return;
+      }
+      state.elements.forEach(element => upsertElementLibraryItem(normalizeElement(element, state.elementLibrary.length), 0));
+      renderElementLibrary();
+      persist(false);
+      toast(`已保存 ${state.elements.length} 个思政元素`);
+    }
+
+    function clearElementLibrary() {
+      if (!confirm("确认清空农科思政元素库？已入库案例不会删除。")) return;
+      state.elementLibrary = [];
+      renderElementLibrary();
+      persist(false);
+      toast("元素库已清空");
+    }
+
+    function renderSources() {
+      const area = $("sourceArea");
+      if (!state.sources.length) {
+        area.innerHTML = '<div class="empty">尚未添加来源。可以先加入示例，也可以从上方官方检索中复制权威网页链接。</div>';
+        return;
+      }
+      area.innerHTML = state.sources.map((source, index) => `
+        <article class="source-card">
+          <a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source.title)}</a>
+          <div class="source-meta">${escapeHtml(source.org || "权威来源")}</div>
+          <div class="small">${escapeHtml(source.note || "可作为福建真实案例材料来源。")}</div>
+          <button class="delete-row" data-source-index="${index}">移除来源</button>
+        </article>
+      `).join("");
+      area.querySelectorAll("[data-source-index]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.sources.splice(Number(button.dataset.sourceIndex), 1);
+          renderSources();
+          persist(false);
+          toast("来源已移除");
+        });
+      });
+    }
+
+    function addSource() {
+      const source = {
+        title: $("sourceTitle").value.trim(),
+        org: $("sourceOrg").value.trim(),
+        url: $("sourceUrl").value.trim(),
+        note: ""
+      };
+      if (!source.title || !source.url) {
+        toast("请填写来源标题和链接");
+        return;
+      }
+      if (!isOfficialSource(source.url)) {
+        toast("建议只添加政府官网、新华网、学习强国等权威来源");
+        return;
+      }
+      if (!state.sources.some(item => item.url === source.url)) state.sources.unshift(source);
+      ["sourceTitle", "sourceOrg", "sourceUrl"].forEach(id => $(id).value = "");
+      renderSources();
+      persist(false);
+      toast("官方来源已添加");
+    }
+
+    function seedSources() {
+      const urls = new Set(state.sources.map(item => item.url));
+      officialSourceSeeds.forEach(source => {
+        if (!urls.has(source.url)) state.sources.push({ ...source });
+      });
+      renderSources();
+      persist(false);
+      toast("已加入福建官方来源示例");
+    }
+
+    function clearSources() {
+      if (!confirm("确认清空当前来源库？已入库案例中的来源信息不会删除。")) return;
+      state.sources = [];
+      renderSources();
+      persist(false);
+      toast("来源库已清空");
+    }
+
+    function isOfficialSource(url) {
+      try {
+        const host = new URL(url).hostname.toLowerCase();
+        return host.endsWith(".gov.cn") || host === "gov.cn" || host.includes("news.cn") || host.includes("xuexi.cn");
+      } catch (error) {
+        return false;
+      }
+    }
+
+    function sourceLinkHtml(row) {
+      if (!row.sourceUrl) return escapeHtml(row.sourceNeeded || "待补充官方来源");
+      return `<a href="${escapeHtml(row.sourceUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(row.sourceTitle || row.sourceUrl)}</a><div class="source-meta">${escapeHtml(row.sourceOrg || "")}</div>`;
+    }
+
+    function filteredLibrary() {
+      const keyword = ($("librarySearch")?.value || "").trim().toLowerCase();
+      const type = $("libraryFilter")?.value || "全部";
+      return state.library.filter(item => {
+        const typeOk = type === "全部" || item.knowledgeType === type;
+        const haystack = [
+          item.courseName, item.chapterName, item.knowledgeType, item.knowledgePoint,
+          item.ideologicalElement, item.elementValue, item.caseTitle, item.caseSummary
+        ].join(" ").toLowerCase();
+        return typeOk && (!keyword || haystack.includes(keyword));
+      });
+    }
+
+    function updateStats() {
+      const knowledge = new Set(state.library.map(item => `${item.knowledgeType}:${item.knowledgePoint}`));
+      const elements = new Set([...state.library.map(item => item.ideologicalElement), ...state.elementLibrary.map(item => item.title)].filter(Boolean));
+      const courses = new Set(state.library.map(joinCourse).filter(Boolean));
+      $("statKnowledge").textContent = knowledge.size;
+      $("statElements").textContent = elements.size;
+      $("statCases").textContent = state.library.length;
+      $("statCourses").textContent = courses.size;
+    }
+
+    function renderGraph() {
+      const area = $("graphArea");
+      const source = state.library.length ? filteredLibrary() : state.cases.map(makeEntryFromCase);
+      if (!source.length) {
+        area.innerHTML = '<div class="empty" style="margin:18px">暂无可视化数据。审核入库后将自动生成知识图谱。</div>';
+        return;
+      }
+
+      const width = 980;
+      const height = 520;
+      const nodes = [];
+      const links = [];
+      const nodeMap = new Map();
+      const colors = { course: "#28744a", knowledge: "#21618c", element: "#b7791f", case: "#a23b3b" };
+
+      function node(id, label, type) {
+        if (!id || !label) return null;
+        if (!nodeMap.has(id)) {
+          const created = { id, label, type, count: 0, entries: [] };
+          nodeMap.set(id, created);
+          nodes.push(created);
+        }
+        const current = nodeMap.get(id);
+        current.count += 1;
+        return current;
+      }
+
+      source.slice(0, 80).forEach(item => {
+        const course = node(`course:${joinCourse(item)}`, joinCourse(item), "course");
+        const knowledge = node(`knowledge:${item.knowledgeType}:${item.knowledgePoint}`, item.knowledgePoint, "knowledge");
+        const element = node(`element:${item.ideologicalElement}`, item.ideologicalElement, "element");
+        const caseNode = node(`case:${item.caseTitle}`, item.caseTitle, "case");
+        [course, knowledge, element, caseNode].forEach(created => {
+          if (created) created.entries.push(item);
+        });
+        if (course && knowledge) links.push([course.id, knowledge.id]);
+        if (knowledge && element) links.push([knowledge.id, element.id]);
+        if (element && caseNode) links.push([element.id, caseNode.id]);
+      });
+
+      const groups = {
+        course: nodes.filter(n => n.type === "course"),
+        knowledge: nodes.filter(n => n.type === "knowledge"),
+        element: nodes.filter(n => n.type === "element"),
+        case: nodes.filter(n => n.type === "case")
+      };
+      const columns = { course: 120, knowledge: 360, element: 610, case: 850 };
+      Object.entries(groups).forEach(([type, group]) => {
+        const gap = height / (group.length + 1);
+        group.forEach((item, index) => {
+          item.x = columns[type];
+          item.y = Math.max(42, Math.min(height - 42, gap * (index + 1)));
+        });
+      });
+
+      const linkSvg = links.map(([from, to]) => {
+        const a = nodeMap.get(from);
+        const b = nodeMap.get(to);
+        if (!a || !b) return "";
+        const mid = (a.x + b.x) / 2;
+        return `<path class="graph-link" d="M${a.x},${a.y} C${mid},${a.y} ${mid},${b.y} ${b.x},${b.y}"/>`;
+      }).join("");
+
+      const nodeSvg = nodes.map(item => {
+        const radius = Math.min(28, 13 + item.count * 1.8);
+        const label = item.type === "case" ? "" : truncate(item.label, 14);
+        return `
+          <g class="graph-node" tabindex="0" role="button" data-node-id="${escapeHtml(item.id)}" data-node-type="${escapeHtml(item.type)}">
+            <circle cx="${item.x}" cy="${item.y}" r="${radius}" fill="${colors[item.type]}" opacity=".92"></circle>
+            <title>${escapeHtml(item.label)}</title>
+            ${label ? `<text x="${item.x}" y="${item.y + radius + 16}" text-anchor="middle">${escapeHtml(label)}</text>` : ""}
+          </g>
+        `;
+      }).join("");
+
+      area.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="课程思政案例库知识图谱">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#9bb5a2"></path>
+            </marker>
+          </defs>
+          ${linkSvg.replaceAll('class="graph-link"', 'class="graph-link" marker-end="url(#arrow)"')}
+          ${nodeSvg}
+        </svg>
+      `;
+      bindGraphInteractions(nodeMap);
+    }
+
+    function addLibrarySheetRows() {
+      return state.library.map((item, index) => [
+        index + 1,
+        formatDate(item.reviewedAt || item.createdAt),
+        item.courseName,
+        item.chapterName,
+        item.scenario,
+        item.knowledgeType,
+        item.knowledgePoint,
+        item.ideologicalElement,
+        item.elementDimension,
+        item.elementValue,
+        (item.elementKeywords || []).join("、"),
+        item.caseTitle,
+        item.caseSummary,
+        item.caseMaterial,
+        item.discussionQuestions,
+        item.teachingUse,
+        item.assessment,
+        item.expectedOutcome,
+        item.sourceTitle,
+        item.sourceOrg,
+        item.sourceUrl,
+        item.sourceUse,
+        item.reviewStatus,
+        item.reviewNote
+      ]);
+    }
+
+    function elementLibrarySheetRows() {
+      return [["序号", "元素标题", "价值维度", "关联题型", "关联知识点", "思政内涵", "专业连接", "关键词", "使用次数", "创建时间"]]
+        .concat(state.elementLibrary.map((item, index) => [
+          index + 1,
+          item.title,
+          item.dimension,
+          item.knowledgeType,
+          item.knowledgePoint,
+          item.value,
+          item.professionalAnchor,
+          (item.keywords || []).join("、"),
+          item.useCount || 0,
+          formatDate(item.createdAt)
+        ]));
+    }
+
+    function bindGraphInteractions(nodeMap) {
+      const detail = $("graphDetail");
+      document.querySelectorAll(".graph-node").forEach(nodeEl => {
+        const nodeData = nodeMap.get(nodeEl.dataset.nodeId);
+        if (!nodeData) return;
+        nodeEl.addEventListener("click", () => focusGraphNode(nodeData, nodeEl));
+        nodeEl.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            focusGraphNode(nodeData, nodeEl);
+          }
+        });
+        if (nodeData.type === "element") {
+          nodeEl.addEventListener("mouseenter", () => showElementCases(nodeData, detail));
+          nodeEl.addEventListener("focus", () => showElementCases(nodeData, detail));
+          nodeEl.addEventListener("mouseleave", () => hideElementCases(detail));
+          nodeEl.addEventListener("blur", () => hideElementCases(detail));
+        }
+      });
+    }
+
+    function focusGraphNode(nodeData, nodeEl) {
+      document.querySelectorAll(".graph-node.active").forEach(item => item.classList.remove("active"));
+      nodeEl.classList.add("active");
+      const entry = nodeData.entries[0];
+      if (!entry) return;
+      const row = document.getElementById(makeEntryDomId(entry));
+      if (row) {
+        row.scrollIntoView({ behavior: "smooth", block: "center" });
+        row.classList.remove("row-highlight");
+        window.setTimeout(() => row.classList.add("row-highlight"), 20);
+      } else {
+        const keyword = nodeData.type === "case" ? entry.caseTitle : nodeData.label;
+        $("librarySearch").value = keyword;
+        renderLibrary();
+        renderGraph();
+        toast("已按节点内容筛选累计库");
+      }
+    }
+
+    function showElementCases(nodeData, detail) {
+      const unique = [];
+      const seen = new Set();
+      nodeData.entries.forEach(item => {
+        const key = entryKey(item);
+        if (!seen.has(key)) {
+          seen.add(key);
+          unique.push(item);
+        }
+      });
+      detail.innerHTML = `
+        <h3>${escapeHtml(nodeData.label)}</h3>
+        <div class="small">关联案例 ${unique.length} 条。点击图谱节点可定位到表格。</div>
+        ${unique.slice(0, 6).map(item => `
+          <div class="graph-detail-item">
+            <strong>${escapeHtml(item.caseTitle || "未命名案例")}</strong>
+            <div class="small">${escapeHtml(item.caseSummary || item.caseMaterial || "暂无摘要")}</div>
+            <div class="source-meta">${escapeHtml(item.sourceTitle || "待补充来源")}</div>
+          </div>
+        `).join("")}
+      `;
+      detail.classList.add("show");
+    }
+
+    function hideElementCases(detail) {
+      detail.classList.remove("show");
+      detail.innerHTML = "";
+    }
+
+    function makeEntryDomId(item) {
+      return `entry-${hashText(entryKey(item))}`;
+    }
+
+    function hashText(value) {
+      let hash = 0;
+      const text = String(value || "");
+      for (let i = 0; i < text.length; i += 1) {
+        hash = ((hash << 5) - hash) + text.charCodeAt(i);
+        hash |= 0;
+      }
+      return Math.abs(hash).toString(36);
+    }
+
+    function exportLibrary() {
+      if (!state.library.length) {
+        toast("累计库为空，暂无可导出内容");
+        return;
+      }
+      const headers = ["序号", "入库时间", "课程名称", "章节专题", "应用场景", "题型", "知识点", "思政元素", "价值维度", "思政内涵", "关键词", "案例标题", "案例概述", "案例材料", "问题链", "课堂融入方式", "评价方式", "预期成效", "来源标题", "发布单位", "来源链接", "引用说明", "审核状态", "审核意见"];
+      downloadWorkbook(`累计课程思政案例库_${today()}.xls`, [
+        sheetXml("累计案例库", [headers].concat(addLibrarySheetRows())),
+        sheetXml("农科思政元素库", elementLibrarySheetRows()),
+        sheetXml("图谱边关系", [["起点", "关系", "终点"]].concat(graphEdgeRows()))
+      ]);
+      toast("累计库已导出");
+    }
+
+    function graphEdgeRows() {
+      const rows = [];
+      state.library.forEach(item => {
+        rows.push([joinCourse(item), "包含知识点", item.knowledgePoint]);
+        rows.push([item.knowledgePoint, "关联思政元素", item.ideologicalElement]);
+        rows.push([item.ideologicalElement, "生成案例", item.caseTitle]);
+      });
+      return rows;
+    }
+
+    function clearLibrary() {
+      if (!confirm("确认清空累计案例库和审核队列？当前生成区内容不会删除。")) return;
+      state.library = [];
+      state.reviews = [];
+      renderReviews();
+      renderLibrary();
+      renderGraph();
+      persist(false);
+      toast("累计库已清空");
+    }
+
+    function makeId() {
+      return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function entryKey(item) {
+      return [item.courseName, item.chapterName, item.knowledgeType, item.knowledgePoint, item.ideologicalElement, item.caseTitle].join("|").toLowerCase();
+    }
+
+    function joinCourse(item) {
+      return [item.courseName, item.chapterName].filter(Boolean).join(" / ");
+    }
+
+    function formatDate(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "";
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+
+    function today() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function truncate(value, size) {
+      const text = String(value || "");
+      return text.length > size ? `${text.slice(0, size)}...` : text;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function exportExcel() {
+      syncEditableTable();
+      const form = collectForm();
+      const workbook = [
+        sheetXml("知识点", [
+          ["课程名称", form.courseName],
+          ["章节专题", form.chapterName],
+          ["教学目标", form.teachingGoal],
+          ["应用场景", form.scenario],
+          [],
+          ["题型", "知识点"]
+        ].concat(form.knowledge.flatMap(group => group.content.map(point => [group.type, point])))),
+        sheetXml("思政元素", [
+          ["序号", "元素标题", "价值维度", "思政内涵", "专业连接", "关键词"]
+        ].concat(state.elements.map((item, index) => [
+          index + 1, item.title, item.dimension, item.value, item.professionalAnchor, (item.keywords || []).join("、")
+        ]))),
+        sheetXml("案例库", [
+          ["序号"].concat(caseColumns.map(([, label]) => label))
+        ].concat(state.cases.map((item, index) => [
+          index + 1,
+          ...caseColumns.map(([key]) => item[key] || "")
+        ]))),
+        sheetXml("待审核", [
+          ["序号", "状态", "课程/章节", "题型", "知识点", "思政元素", "案例标题", "来源标题", "发布单位", "来源链接", "审核意见"]
+        ].concat(state.reviews.map((item, index) => [
+          index + 1, item.reviewStatus, joinCourse(item), item.knowledgeType, item.knowledgePoint, item.ideologicalElement, item.caseTitle, item.sourceTitle, item.sourceOrg, item.sourceUrl, item.reviewNote
+        ]))),
+        sheetXml("累计案例库", [
+          ["序号", "入库时间", "课程名称", "章节专题", "应用场景", "题型", "知识点", "思政元素", "价值维度", "思政内涵", "关键词", "案例标题", "案例概述", "案例材料", "问题链", "课堂融入方式", "评价方式", "预期成效", "来源标题", "发布单位", "来源链接", "引用说明", "审核状态", "审核意见"]
+        ].concat(addLibrarySheetRows())),
+        sheetXml("农科思政元素库", elementLibrarySheetRows()),
+        sheetXml("官方来源库", [
+          ["序号", "来源标题", "发布单位", "来源链接", "备注"]
+        ].concat(state.sources.map((item, index) => [index + 1, item.title, item.org, item.url, item.note || ""]))),
+        sheetXml("图谱边关系", [["起点", "关系", "终点"]].concat(graphEdgeRows()))
+      ];
+
+      downloadWorkbook(`课程思政案例库_${form.courseName || "未命名课程"}_${today()}.xls`, workbook);
+      toast("Excel 已导出");
+    }
+
+    function downloadWorkbook(filename, sheets) {
+      const xml = `<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+ <Styles>
+  <Style ss:ID="header"><Font ss:Bold="1"/><Interior ss:Color="#DDECDD" ss:Pattern="Solid"/></Style>
+  <Style ss:ID="wrap"><Alignment ss:Vertical="Top" ss:WrapText="1"/></Style>
+ </Styles>
+ ${sheets.join("")}
+</Workbook>`;
+      const blob = new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function sheetXml(name, rows) {
+      const colCount = Math.max(1, ...rows.map(row => row.length));
+      const columns = Array.from({ length: colCount }, () => '<Column ss:Width="160"/>').join("");
+      const body = rows.map((row, rowIndex) => `
+        <Row>${row.map(cell => `<Cell ss:StyleID="${rowIndex === 0 ? "header" : "wrap"}"><Data ss:Type="String">${xmlEscape(cell)}</Data></Cell>`).join("")}</Row>
+      `).join("");
+      return `<Worksheet ss:Name="${xmlEscape(name)}"><Table>${columns}${body}</Table></Worksheet>`;
+    }
+
+    function xmlEscape(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&apos;");
+    }
+
+    function syncEditableTable() {
+      document.querySelectorAll("[contenteditable][data-row][data-key]").forEach(cell => {
+        const row = Number(cell.dataset.row);
+        const key = cell.dataset.key;
+        if (state.cases[row]) state.cases[row][key] = cell.innerText.trim();
+      });
+    }
+
+    function persist(showToast = true) {
+      syncEditableTable();
+      const form = collectForm();
+      form.apiKey = "";
+      const payload = {
+        form,
+        elements: state.elements,
+        cases: state.cases,
+        reviews: state.reviews,
+        sources: state.sources,
+        elementLibrary: state.elementLibrary,
+        library: state.library
+      };
+      localStorage.setItem("agriIdeologyCaseBuilder", JSON.stringify(payload));
+      saveSharedState(payload);
+      if (showToast) toast("草稿已保存");
+    }
+
+    async function saveSharedState(payload) {
+      if (!isSharedMode()) return;
+      try {
+        await fetch("/api/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+      } catch (error) {
+        console.warn("共享平台保存失败，已保留本机草稿：", error);
+      }
+    }
+
+    async function restore() {
+      let raw = localStorage.getItem("agriIdeologyCaseBuilder");
+      if (isSharedMode()) {
+        try {
+          const response = await fetch("/api/state");
+          if (response.status === 401) {
+            window.location.href = "/login";
+            return;
+          }
+          if (response.ok) {
+            raw = JSON.stringify(await response.json());
+          }
+        } catch (error) {
+          console.warn("共享平台读取失败，尝试读取本机草稿：", error);
+        }
+      }
+      if (!raw) return;
+      try {
+        const payload = JSON.parse(raw);
+        fields.forEach(id => {
+          if (id !== "apiKey" && payload.form?.[id] !== undefined) $(id).value = payload.form[id];
+        });
+        state.elements = payload.elements || [];
+        state.cases = payload.cases || [];
+        state.reviews = payload.reviews || [];
+        state.sources = payload.sources || [];
+        state.elementLibrary = (payload.elementLibrary || []).map(normalizeElement);
+        state.library = payload.library || [];
+        renderElements();
+        renderCases();
+        renderReviews();
+        renderSources();
+        renderElementLibrary();
+        renderLibrary();
+        renderGraph();
+      } catch (error) {
+        console.warn(error);
+      }
+    }
+
+    function isSharedMode() {
+      return location.protocol === "http:" || location.protocol === "https:";
+    }
+
+    async function loadUserStatus() {
+      if (!isSharedMode()) return;
+      try {
+        const response = await fetch("/api/me");
+        if (response.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+        const data = await response.json();
+        $("userStatus").textContent = data.user ? `当前用户：${data.user.name || data.user.username}` : "";
+        $("logoutBtn").style.display = "inline-flex";
+      } catch (error) {
+        console.warn(error);
+      }
+    }
+
+    function clearAll() {
+      if (!confirm("确认清空当前页面内容？")) return;
+      fields.forEach(id => {
+        if (id === "provider") $(id).value = "deepseek-pro";
+        else if (id === "temperature") $(id).value = "0.7";
+        else $(id).value = "";
+      });
+      $("endpoint").value = providerPresets["deepseek-pro"].endpoint;
+      $("modelName").value = providerPresets["deepseek-pro"].model;
+      state.elements = [];
+      state.cases = [];
+      state.reviews = [];
+      renderElements();
+      renderCases();
+      renderReviews();
+      renderSources();
+      renderElementLibrary();
+      renderLibrary();
+      renderGraph();
+      persist(false);
+      toast("已清空");
+    }
+
+    function fillSample() {
+      $("courseName").value = "森林培育学";
+      $("chapterName").value = "森林生态系统经营与碳汇";
+      $("teachingGoal").value = "理解森林碳汇形成机制，能够分析经营措施对生态系统服务的影响，形成服务生态文明建设的专业责任感。";
+      $("termText").value = "森林碳汇\n近自然经营\n生物多样性保护";
+      $("judgeText").value = "为了提高木材产量，人工林经营可以只追求速生高产而忽略物种多样性。";
+      $("shortText").value = "简述森林经营措施对碳储量和生态系统稳定性的影响。";
+      $("analysisText").value = "某地计划将天然次生林改造为单一速生树种人工林，以提升短期经济收益。请分析该方案的生态风险与优化路径。";
+      toast("示例已填入");
+    }
+
+    $("provider").addEventListener("change", () => {
+      const preset = providerPresets[$("provider").value];
+      if (!preset) return;
+      $("endpoint").value = preset.endpoint;
+      $("modelName").value = preset.model;
+    });
+
+    document.querySelectorAll(".tab").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
+        button.classList.add("active");
+        $(button.dataset.jump).focus();
+      });
+    });
+
+    $("generateElementsBtn").addEventListener("click", generateElements);
+    $("generateCasesBtn").addEventListener("click", generateCases);
+    $("generateAllBtn").addEventListener("click", generateAll);
+    $("submitReviewBtn").addEventListener("click", submitReview);
+    $("approveAllBtn").addEventListener("click", approveAllReviews);
+    $("aiExpandElementsBtn").addEventListener("click", aiExpandElementLibrary);
+    $("saveElementsBtn").addEventListener("click", saveCurrentElements);
+    $("clearElementLibraryBtn").addEventListener("click", clearElementLibrary);
+    $("refreshElementLibraryBtn").addEventListener("click", () => {
+      renderElementLibrary();
+      toast("元素库已刷新");
+    });
+    $("elementSearch").addEventListener("input", renderElementLibrary);
+    $("elementDimensionFilter").addEventListener("change", renderElementLibrary);
+    $("addSourceBtn").addEventListener("click", addSource);
+    $("seedSourcesBtn").addEventListener("click", seedSources);
+    $("clearSourcesBtn").addEventListener("click", clearSources);
+    $("exportBtn").addEventListener("click", exportExcel);
+    $("exportLibraryBtn").addEventListener("click", exportLibrary);
+    $("saveBtn").addEventListener("click", () => persist(true));
+    $("logoutBtn").addEventListener("click", () => {
+      window.location.href = "/logout";
+    });
+    $("clearBtn").addEventListener("click", clearAll);
+    $("clearLibraryBtn").addEventListener("click", clearLibrary);
+    $("fillSampleBtn").addEventListener("click", fillSample);
+    $("librarySearch").addEventListener("input", () => {
+      renderLibrary();
+      renderGraph();
+    });
+    $("libraryFilter").addEventListener("change", () => {
+      renderLibrary();
+      renderGraph();
+    });
+    $("refreshGraphBtn").addEventListener("click", () => {
+      renderGraph();
+      toast("图谱已刷新");
+    });
+    document.querySelectorAll(".source-search").forEach(button => {
+      button.addEventListener("click", () => {
+        window.open(`https://www.baidu.com/s?wd=${encodeURIComponent(button.dataset.query)}`, "_blank", "noopener,noreferrer");
+      });
+    });
+
+    async function init() {
+      await loadUserStatus();
+      await restore();
+      renderSources();
+      renderElementLibrary();
+      renderLibrary();
+      renderGraph();
+    }
+
+    init();
+  </script>
+</body>
+</html>
